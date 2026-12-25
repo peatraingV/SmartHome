@@ -1,14 +1,18 @@
-# SmartHome · Điều khiển phòng khách
+# Smart_home
 
-Bảng điều khiển phòng khách bằng tiếng Việt. Giao diện chạy trên trình duyệt và máy chủ Python chỉ lắng nghe tại 127.0.0.1. Không cần cài thêm gói qua pip.
+Bảng điều khiển phòng khách bằng tiếng Việt. Bạn có thể bật đèn, điều chỉnh quạt và máy lạnh, rồi so sánh hai dự báo nhiệt độ phòng sau 30 phút khi tắt thiết bị làm mát và khi dùng đề xuất của AI Auto.
 
-**Đèn, quạt, máy lạnh và cảm biến trong phòng đều được mô phỏng.** Bản này chưa kết nối ESP32 hay Firebase. Chỉ phần thời tiết có tùy chọn dùng dữ liệu trực tuyến.
+[Chạy ứng dụng](#start) · [Đèn](#lamp) · [AI Auto](#auto) · [Biểu đồ](#charts) · [Thời tiết](#weather) · [Nhật ký](#log) · [Mã nguồn](#source)
+
+![Trang Tổng quan hiển thị nhiệt độ, độ ẩm, ba thiết bị đang bật và biểu đồ giám sát](docs/screenshots/overview.webp)
+
+**Phạm vi mô phỏng.** Ứng dụng mô phỏng thiết bị và cảm biến trong phòng, chưa kết nối ESP32 hay Firebase. Riêng dự báo thời tiết có thể lấy dữ liệu trực tuyến từ Open-Meteo.
+
+<a name="start"></a>
 
 ## Chạy ứng dụng
 
-Giải nén toàn bộ tệp ZIP, mở thư mục SmartHome_Light chứa main.py và mở Terminal tại đó. Dùng Python 3.9 trở lên.
-
-Nếu bản cũ đang chạy, nhấn **Ctrl+C** trong Terminal cũ và đóng tab cũ trước khi khởi động bản mới. Cách này giúp dùng lại cổng cũ và tránh hai phiên cùng cập nhật dữ liệu. Nếu trình duyệt vẫn hiện bản cũ, kiểm tra địa chỉ rồi nhấn **Ctrl+Shift+R** trên Ubuntu.
+Dùng **Python 3.9 trở lên**. Bạn có thể chạy ứng dụng ngay với thư viện chuẩn của Python. Sau khi clone repo `Smart_home` hoặc giải nén mã nguồn, mở Terminal tại thư mục chứa `main.py`.
 
 **Ubuntu / macOS**
 
@@ -23,6 +27,8 @@ py main.py
 ```
 
 Trình duyệt sẽ tự mở. Nếu trình duyệt không hiện, mở địa chỉ in trong Terminal, thường là http://127.0.0.1:8765/. Khi cổng bận, ứng dụng chọn một cổng trống. Giữ Terminal mở trong lúc dùng và nhấn Ctrl+C để dừng. Có thể chạy `python3 main.py --no-browser --port 8888` để tự mở trang. Mở trực tiếp index.html sẽ thiếu dịch vụ dự báo của Python.
+
+<a name="lamp"></a>
 
 ## Đèn chiếu sáng
 
@@ -43,7 +49,13 @@ Lần đầu mở, đèn ở chế độ **Đọc sách**. Nếu trình duyệt 
 
 Muốn đổi mức đặt sẵn, sửa trường `value` của từng mục trong `lampModes` ở `web/lamp.js`. Các màu của bóng và quầng sáng nằm trong `web/lamp.css`. Sau khi sửa, tải lại trang và chọn lại chế độ.
 
+<a name="auto"></a>
+
 ## Thử AI Auto trong một phút
+
+![AI Auto so sánh nhiệt độ sau 30 phút khi tắt thiết bị làm mát và khi dùng đề xuất](docs/screenshots/ai-auto.webp)
+
+Trong tình huống trên, mục tiêu là **22°C**. Mô hình dự báo phòng sẽ đạt **31,3°C** nếu tắt cả quạt và máy lạnh, hoặc **22,4°C** nếu chạy quạt mức 5 và đặt máy lạnh ở chế độ Ngủ, 20°C. Hai con số là dự báo cho cùng một thời điểm.
 
 1. Chọn **AI Auto** trên thanh bên. Mặc định chế độ này tắt khi dùng lần đầu. Giữ mục tiêu 26°C, chọn **Phòng nóng**. Hai đường biểu diễn dự báo đến 30 phút nếu tắt cả quạt và máy lạnh hoặc duy trì phương án đề xuất. Chọn tình huống sẽ thay đổi cả số đo và lịch sử của phòng mô phỏng.
 2. Bật công tắc **AI Auto** để áp dụng đề xuất. Mở **Tổng quan** để xem hoạt ảnh và tốc độ quạt. Bạn cũng có thể giữ chế độ thủ công và bấm **Áp dụng một lần**.
@@ -88,13 +100,23 @@ Ví dụ, khi phòng đang ở 32°C và mục tiêu là 26°C, D ít nhất b�
 - Chỉnh tay hoặc đặt hẹn giờ quạt hay máy lạnh sẽ dừng AI Auto. Hủy hẹn giờ của hai thiết bị này trước khi bật lại AI hoặc áp dụng một lần. Khi tắt AI, quạt và máy lạnh giữ cài đặt cuối.
 - Để tự huấn luyện lại, cài NumPy và scikit-learn trong môi trường Python riêng rồi chạy `python3 train_room.py`. Lệnh ghi lại `web/room-model.js`. Bản đã huấn luyện có sẵn trong ZIP.
 
+<a name="log"></a>
+
 ## Nhật ký hoạt động
+
+![Nhật ký ghi từng lần thay đổi nhiệt độ cài đặt máy lạnh cùng thời gian thực hiện](docs/screenshots/activity.webp)
 
 Chọn **Nhật ký** hoặc nhấn chuông để xem tối đa 150 sự kiện gần nhất, mới nhất ở trên. Mỗi dòng có thời gian theo máy và nội dung thao tác. Khi AI áp dụng cấu hình mới, dòng tương ứng cho biết mức quạt, chế độ máy lạnh và lý do. Các lần kiểm tra định kỳ không làm thay đổi thiết bị sẽ không tạo thêm dòng lệnh.
 
 Ví dụ, sau khi nhấn **Ngủ** trên đèn, nhật ký ghi **Đèn · Ngủ · Hổ phách · 10%**. Các trang thiết bị lọc theo từng thiết bị. Muốn xem các lệnh gắn nhãn **AI Auto**, hãy dùng nhật ký chung. Trang AI Auto chỉ hiển thị đề xuất hiện tại, biểu đồ, tình huống và thói quen cùng các nút điều khiển.
 
-## Thử các tính năng
+<a name="charts"></a>
+
+## Biểu đồ và điều khiển thiết bị
+
+![Biểu đồ nhiệt độ, tốc độ quạt, độ ẩm, độ sáng và nhiệt độ cài đặt trong 5 phút](docs/screenshots/charts.webp)
+
+Trong ảnh, tốc độ quạt giảm từ **1.200 xuống 800 vòng/phút** trong khi độ sáng đèn giữ ở **75%**. Để quan sát thay đổi tương tự, chọn khoảng thời gian ngắn trên biểu đồ rồi đổi mức quạt.
 
 1. Tại **Tổng quan**, đổi quạt từ mức 1 sang 5. Chọn khoảng **5 phút qua** trên biểu đồ tốc độ để thấy thay đổi rõ nhất. Năm mức tương ứng 400, 600, 800, 1.000 và 1.200 vòng/phút. Cánh quạt tăng hoặc giảm tốc từ mức đang quay, kể cả khi đổi mức liên tiếp. Khi tắt, quạt chạy chậm dần đến khi dừng. Hoạt ảnh được làm chậm để nhìn rõ cánh quạt.
 2. Kéo độ sáng từ 1 đến 100%. Tắt đèn để xem bóng đèn và cửa sổ tối đi. Tăng hoặc giảm nhiệt độ máy lạnh từ 16 đến 30°C. Nhấn vào tên chế độ trên thẻ máy lạnh. **Làm lạnh** điều chỉnh nhiệt độ về gần mức đặt, **Hút ẩm** ưu tiên hạ độ ẩm về khoảng 45%, **Ngủ** giảm luồng gió và làm lạnh chậm hơn. Đây là các quy tắc mô phỏng.
@@ -103,7 +125,11 @@ Ví dụ, sau khi nhấn **Ngủ** trên đèn, nhật ký ghi **Đèn · Ngủ 
 5. Chọn **Dự báo thời tiết** rồi chọn thành phố. Mặc định khi mở trang thời tiết, Python gọi [Open-Meteo](https://open-meteo.com/) qua HTTPS. Tắt **Trực tuyến** nếu muốn sử dụng dữ liệu mẫu. Ứng dụng chỉ gửi tọa độ trung tâm thành phố đã chọn và tham số truy vấn thời tiết. Nếu tải thất bại, trang sẽ báo và chuyển sang dữ liệu mô phỏng.
 6. Bấm biểu tượng mặt trăng hoặc mặt trời cạnh chuông để chuyển giao diện tối hoặc sáng. Vào **Cài đặt** để tạm dừng chuyển động hoặc chọn nguồn dữ liệu dự báo. Biểu tượng chuông mở nhật ký.
 
-## Xem thời tiết
+<a name="weather"></a>
+
+## Dự báo thời tiết
+
+![Dự báo tại TP. Hồ Chí Minh theo giờ và trong 7 ngày kèm biểu đồ xác suất mưa](docs/screenshots/weather.webp)
 
 - Giao diện gửi yêu cầu đến máy chủ Python tại `/api/forecast?city=hcm&online=1`. Hàm `observations` trong weather.py gọi `https://api.open-meteo.com/v1/forecast`. Không cần nhập khóa API cho bản thử nghiệm. Nút mũi tên xoay tải lại dữ liệu. Trình duyệt giữ kết quả tối đa 10 phút khi chuyển trang và lấy lại nếu sang giờ mới.
 - Nhiệt độ, độ ẩm, cảm giác nhiệt và gió trên thẻ đầu trang ứng với mốc đầu giờ hiển thị theo giờ Việt Nam. Dùng mũi tên hoặc vuốt ngang để xem 24 giờ sắp tới. Chọn một ngày trong 7 ngày (gồm hôm nay) để xem từ 00h đến 23h của ngày đó. Nhấn **Đặt lại** để về 24 giờ sắp tới.
@@ -164,10 +190,13 @@ PYTHON
 - Trạng thái, lịch sử, tối đa 150 sự kiện và tùy chọn nằm trong localStorage của trình duyệt (hai khóa `smarthome.state` và `smarthome.series`). Mở đúng địa chỉ, cổng và hồ sơ trình duyệt để xem lại dữ liệu. Xóa dữ liệu trang web sẽ đặt lại mô phỏng.
 - Nguồn dữ liệu tùy chọn [Open-Meteo](https://open-meteo.com/en/docs) theo [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Phông Inter kèm giấy phép trong web/fonts/OFL.txt.
 
+<a name="source"></a>
+
 ## Cấu trúc mã nguồn
 
 | Tệp | Nội dung |
 | --- | --- |
+| `docs/screenshots/` | Ảnh chụp giao diện dùng trong README |
 | main.py | Máy chủ HTTP, mở trình duyệt, tuyến /api/forecast |
 | weather.py | Tải hoặc tạo dữ liệu, huấn luyện Ridge, kiểm tra sai số |
 | web/index.html, web/style.css, web/theme.css | Bố cục và hiệu ứng |
@@ -181,6 +210,6 @@ PYTHON
 | test_room.js, test_lamp.js | Kiểm tra quy tắc AI Auto và chuyển chế độ đèn |
 | test_app.py | Kiểm thử máy chủ và mô hình bằng thư viện chuẩn |
 
-Chạy `python3 -m unittest -v` trong thư mục SmartHome_Light để kiểm thử ngoại tuyến.
+Chạy `python3 -m unittest -v` trong thư mục chứa `main.py` để kiểm thử ngoại tuyến.
 
 Nếu có Node.js 18 trở lên, chạy thêm `node test_room.js` và `node test_lamp.js` để kiểm thử phần điều khiển. Không cần Node.js khi sử dụng ứng dụng.
