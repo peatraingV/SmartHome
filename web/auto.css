@@ -1,0 +1,82 @@
+[data-page=auto] i.enabled{background:#30bd92;box-shadow:0 0 0 4px #30bd9219}
+.quickAuto a{display:flex;align-items:center;gap:6px;color:var(--sub);font-size:13px;font-weight:600}
+.quickAuto a.enabled,.quickAuto a:hover{color:var(--accent)}
+.quickAuto .switch{margin-right:7px}
+.autoTop,.autoTitle,.setComfort,.keys,.keys span,.presets button,.plan a{display:flex;align-items:center}
+.autoTop.panel{background:linear-gradient(118deg,var(--soft),var(--card));justify-content:space-between;padding:22px 25px;gap:14px}
+.autoTitle{gap:15px}
+.autoTitle p,.examples p,.learning p,.plan p{font-size:13px;margin-top:6px}
+.aiLogo{display:grid;place-items:center;background:linear-gradient(135deg,#978bff,#5644db);color:white;width:50px;height:50px;flex:none;border-radius:16px;box-shadow:0 6px 14px #5d44dc25}
+.autoTitle h2{font-size:19px}
+.autoTitle .switch{margin-left:6px}
+.setComfort{gap:14px;color:var(--sub);font-size:13px}
+.setComfort .stepper{display:flex;align-items:center;justify-content:space-between;height:41px;background:var(--card);border:1px solid var(--edge);width:164px;color:var(--fg)}
+.setComfort .stepper button{width:35px;background:var(--light);color:var(--accent)}
+.setComfort .stepper button:disabled{opacity:.36}
+.autoGrid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(310px,1fr);gap:var(--gap)}
+.autoGrid,.examples,.learning{margin-top:var(--gap)}
+.autoGrid h3 svg,.learning h3 svg{color:var(--accent)}
+.outlook .line>span,.examples .line>span{font-size:12px;color:var(--muted)}
+#metricsAI{display:flex;gap:9%;margin:24px 0 15px;font-size:12px;color:var(--sub)}
+#metricsAI strong{display:block;margin-top:6px;font-size:25px;letter-spacing:-.05em;color:var(--fg)}
+#metricsAI div:nth-child(2) strong{color:#e08a32}
+#metricsAI div:last-child strong{color:var(--accent)}
+#aiCurve text{fill:var(--muted);font-size:11px}
+.keys{justify-content:center;gap:17px;font-size:12px;color:var(--sub);margin-top:12px}
+.keys span{gap:6px}
+.keys span:before{content:"";width:18px;border-top:3px dashed #f29c4b}
+.keys span+span:before{border-top:3px solid var(--purple)}
+.plan{display:flex;flex-direction:column}
+#planRows{margin:14px 0 8px}
+#planRows .line{padding:15px 0;border-bottom:1px solid var(--edge);font-size:13px;gap:6px}
+.plan a{color:var(--sub);gap:8px}
+.plan a:hover{color:var(--accent)}
+.plan p{margin-bottom:18px}
+#once{background:#6854e5;color:white;border-radius:11px;font-weight:600;padding:13px;margin-top:auto}
+#once:hover{background:#5642c7}
+#applied{padding-top:13px;color:var(--sub);font-size:12px;line-height:1.65}
+#once[hidden]+#applied{background:var(--soft);padding:13px;border-radius:10px;margin-top:auto;color:var(--accent)}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.presets button{gap:12px;background:var(--light);border-radius:12px;border:1px solid transparent;padding:15px;text-align:left;font-size:13px;font-weight:600}
+.presets small{display:block;color:var(--sub);font-weight:400;font-size:12px;margin-top:5px}
+.presets button svg{color:var(--accent)}
+.presets button:nth-child(2) svg{color:#ef992f}
+.presets button:nth-child(3) svg{color:#308ce9}
+.presets button:nth-child(4) svg{color:#26b59a}
+.presets button:hover,.presets button[aria-pressed=true]{border-color:var(--purple);background:var(--soft);color:var(--accent)}
+.learning button{flex:none}
+.learning button:disabled{opacity:.5}
+#habits .line{border-top:1px solid var(--edge);margin-top:12px;padding-top:12px;color:var(--sub);font-size:13px}
+#habits button{color:var(--accent)}
+@media(max-width:1150px){
+ .setComfort{flex-direction:column;gap:5px}
+ .presets button{padding:13px 9px;gap:7px}
+}
+@media(max-width:820px){
+ .presets{grid-template-columns:repeat(2,1fr)}
+ .autoGrid{grid-template-columns:minmax(0,1fr)}
+ .autoTop.panel{flex-wrap:wrap;padding:16px}
+ .setComfort{flex-direction:row;justify-content:space-between;width:100%}
+ .autoTitle{width:100%}
+ .autoTitle .switch{margin-left:auto}
+}
+@media(max-width:640px){
+ .heading:has(.quickAuto){flex-wrap:wrap}
+ .quickAuto{gap:8px;width:100%;justify-content:flex-start}
+ .quickAuto .ghost{margin-left:auto}
+ .autoTitle{gap:10px}
+ .autoTitle h2{font-size:16px}
+ .aiLogo{width:36px;height:36px;border-radius:11px}
+ .aiLogo svg{width:21px}
+ .autoTitle p{font-size:12px}
+ .learning>.line{align-items:start;flex-direction:column}
+ .keys{gap:10px;font-size:11px}
+ .keys span:before{width:12px}
+ .presets{gap:8px}
+ .presets button{font-size:12px}
+ .presets button svg{width:18px}
+ #metricsAI{justify-content:space-between;gap:4px}
+ #metricsAI strong{font-size:21px}
+ .examples .line>span{font-size:11px}
+ .outlook h3{font-size:15px}
+}

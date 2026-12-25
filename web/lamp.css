@@ -1,0 +1,33 @@
+body[data-lighting=read]{--lampBase:#fffef1;--lampSoft:#ffed89;--lampCore:#ffcf52;--lampEdge:#f6a521;--lampInk:#935901;--lampTrack:#ffb838}
+body[data-lighting=work]{--lampBase:#ffffff;--lampSoft:#eefaff;--lampCore:#c6eaff;--lampEdge:#70b2f1;--lampInk:#1164ad;--lampTrack:#5eaef7}
+body[data-lighting=sleep]{--lampBase:#ffe2a4;--lampSoft:#ffb36a;--lampCore:#ff8841;--lampEdge:#e56125;--lampInk:#a94215;--lampTrack:#fa8041}
+.night body[data-lighting]{--lampInk:var(--lampCore)}
+#halo stop,#bulb stop,#glass stop{transition:stop-color .4s}
+#bulb stop:first-child{stop-color:var(--lampBase)}
+#bulb stop:nth-child(2),#glass stop:nth-child(2),#halo stop:first-child{stop-color:var(--lampSoft)}
+#bulb stop:nth-child(3),#halo stop:nth-child(2),#glass stop:first-child{stop-color:var(--lampCore)}
+#bulb stop:last-child,#glass stop:last-child,#halo stop:last-child{stop-color:var(--lampEdge)}
+.lamp .envelope,.lamp .filament{stroke:var(--lampEdge);transition:stroke .4s}
+body:not(.darkhouse) .lit{filter:brightness(calc(.43 + .65 * var(--lampBrightness)))}
+.lamp:not(.off) .art{opacity:calc(.52 + .48 * var(--intensity));filter:brightness(calc(.77 + .27 * var(--intensity)))}
+.lamp .brightness{color:var(--lampTrack)}
+.lamp input[type=range]{background:linear-gradient(to right,var(--lampTrack) var(--level),var(--edge) var(--level))}
+.lamp input[type=range]::-webkit-slider-thumb{background:var(--lampTrack)}
+.lamp input[type=range]::-moz-range-thumb{background:var(--lampTrack)}
+.lamp .info{position:relative;z-index:1}
+.lampMode{color:var(--lampInk);margin-top:8px}
+#lampSymbol{position:absolute;left:7px;color:inherit;pointer-events:none}
+#lampMode{background:color-mix(in srgb,var(--lampTrack) 16%,transparent);color:inherit;font-size:13px;letter-spacing:-.025em;font-weight:600;padding:7px 21px 7px 27px;border:none}
+#lampMode:disabled{cursor:default}
+.off .lampMode{opacity:.65}
+#lampTone{display:block;max-width:126px;font-size:12px;font-weight:400;color:var(--lampInk);margin-top:6px}
+.lightPresets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.lightPresets button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;background:var(--light);padding:10px 1px;border-radius:12px;font-size:13px;letter-spacing:-.02em;font-weight:600;border:1px solid transparent}
+.lightPresets button svg{color:#e6a128}
+.lightPresets [data-light=work] svg{color:#4698e1}
+.lightPresets [data-light=sleep] svg{color:#ee814d}
+.lightPresets small{font-size:11px;color:var(--sub);font-weight:400}
+.lightPresets button[aria-pressed=true],.lightPresets button:not(:disabled):hover{border-color:var(--lampTrack);background:color-mix(in srgb,var(--lampTrack) 12%,var(--card));color:var(--lampInk)}
+.off .lightPresets{opacity:.55;filter:grayscale(1)}
+@media(max-width:1220px){#lampMode{font-size:12px;padding:7px 18px 7px 24px}#lampSymbol{left:5px}}
+@media(max-width:360px){.lightPresets button{font-size:12px}}
