@@ -42,7 +42,7 @@ Nếu đang dùng môi trường ảo Python, cài bằng `python -m pip install
 
 </details>
 
-## Luồng xử lý khi vấn đáp
+## Luồng xử lý 
 
 | Vị trí | Vai trò |
 | --- | --- |
