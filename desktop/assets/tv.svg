@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 170">
+ <defs>
+  <linearGradient id="evening" x2=".22" y2="1"><stop stop-color="#34298b"/><stop offset=".45" stop-color="#8368f7"/><stop offset=".8" stop-color="#f7abd8"/><stop offset="1" stop-color="#ffd594"/></linearGradient>
+  <linearGradient id="bezel" x2="0" y2="1"><stop stop-color="#dee6fa"/><stop offset="1" stop-color="#969bbd"/></linearGradient>
+ </defs>
+ <ellipse cx="93" cy="144" rx="77" ry="6" fill="#111830" opacity=".18"/>
+ <path d="M41 122L28 143h6l17-21M139 122l13 21h-6l-17-21" fill="url(#bezel)"/>
+ <rect x="3" y="24" width="174" height="106" rx="6" fill="url(#bezel)"/>
+ <rect x="6" y="27" width="168" height="99" rx="3" fill="#121932"/>
+ <g id="picture">
+  <rect x="8" y="29" width="164" height="95" fill="url(#evening)"/>
+  <circle cx="121" cy="73" r="20" fill="#fff4d3"/>
+  <path d="M8 92L35 76L54 89L81 68L114 96L140 80L172 89V123H8Z" fill="#715fc9"/>
+  <path d="M8 72L32 89L50 81L91 106L172 93V124H8Z" fill="#443fa0"/>
+  <path d="M8 104L45 93L60 100L112 91L143 99L172 78V124H8Z" fill="#312974"/>
+  <path d="M8 115L40 103L93 113L172 95V124H8Z" fill="#191c51"/>
+  <path d="M36 50h1m32 5h1m19-14h1m56 8h1" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+ </g>
+ <circle cx="90" cy="128" r="1.4" fill="#35e7be"/>
+</svg>

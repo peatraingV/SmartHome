@@ -1,48 +1,120 @@
-"""Chạy bằng python3 -m unittest -v, không cần Internet."""
+"""Kiểm thử PyQt5 và thời tiết ngoại tuyến bằng python3 -m unittest -v."""
+
+import itertools
 import json
+import os
+import time
+import unittest
 from datetime import datetime, timedelta
 from io import BytesIO
-import threading
-import unittest
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
-from urllib.request import urlopen
-from urllib.error import HTTPError
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+from PyQt5.QtCore import Qt, QSettings
+from PyQt5.QtTest import QTest
+from PyQt5.QtWidgets import QApplication
 
 import main
 import weather
+from desktop.room import NAMES, SCENES, initial_state, predict, recommend
 
 
 class TestSmartHome(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.server = main.ThreadingHTTPServer(("127.0.0.1", 0), main.Handler)
-        cls.base = "http://127.0.0.1:%d" % cls.server.server_port
-        cls.thread = threading.Thread(target=cls.server.serve_forever)
-        cls.thread.start()
+        cls.app = QApplication.instance() or QApplication([])
 
-    @classmethod
-    def tearDownClass(cls):
-        cls.server.shutdown()
-        cls.thread.join()
-        cls.server.server_close()
+    def setUp(self):
+        # Cách ly dữ liệu kiểm thử để giữ nguyên cài đặt của người đang dùng.
+        folder = TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.path = os.path.join(folder.name, "test.ini")
+        settings = patch("main.QSettings", side_effect=lambda *_: QSettings(self.path, QSettings.IniFormat))
+        settings.start()
+        self.addCleanup(settings.stop)
+        self.window = main.SmartHome()
+        self.window.show()
+        self.addCleanup(self.window.close)
 
-    def get(self, path):
-        with urlopen(self.base + path, timeout=4) as response:
-            return response.read()
+    def click(self, widget):
+        self.assertTrue(widget.isEnabled())
+        QTest.mouseClick(widget, Qt.LeftButton)
+        self.app.processEvents()
 
-    def test_resources(self):
-        for url in main.FILES:
-            self.assertTrue(self.get(url))
-        self.assertIn(b'app.js', self.get('/'))
+    def test_independent_switches(self):
+        w = self.window
+        self.assertEqual(set(w.cards), {"fan", "lamp", "ac", "tv"})
+        for bits in itertools.product((False, True), repeat=4):
+            expected = dict(zip(NAMES, bits))
+            for key, on in expected.items():
+                if w.s["power"][key] != on:
+                    before = w.s["power"].copy()
+                    self.click(w.cards[key]["switch"])
+                    before[key] = on
+                    self.assertEqual(w.s["power"], before)
+            self.assertEqual(w.s["power"], expected)
+            for key, on in expected.items():
+                self.assertEqual(w.cards[key]["switch"].isChecked(), on)
+                self.assertEqual(w.cards[key]["control"].isEnabled(), on)
+        self.click(w.bulk)
+        self.assertFalse(any(w.s["power"].values()))
+        self.click(w.bulk)
+        self.assertTrue(all(w.s["power"].values()))
 
-    def test_bad_request(self):
-        for path in ('/main.py', '/api/forecast?city=unknown'):
-            with self.assertRaises(HTTPError):
-                self.get(path)
+    def test_tv_timer_and_settings(self):
+        w = self.window
+        self.click(w.links["tv"])
+        w.cards["tv"]["slider"].setValue(0)
+        self.assertTrue(w.s["power"]["tv"])
+        w.cards["tv"]["slider"].setValue(52)
+        self.click(w.timer_buttons[0])
+        w.s["timers"]["tv"] = time.time() - 1
+        w.tick()
+        self.assertFalse(w.s["power"]["tv"])
+        self.assertNotIn("tv", w.s["timers"])
+        w.close()
+        stored = json.loads(QSettings(self.path, QSettings.IniFormat).value("state"))
+        self.assertEqual(stored["volume"], 52)
+        self.assertFalse(stored["power"]["tv"])
 
+    def test_auto_and_manual(self):
+        w = self.window
+        w.scenario("Phòng nóng")
+        self.click(w.auto_switch)
+        self.assertTrue(w.s["power"]["ac"])
+        self.assertEqual(w.s["speed"], 5)
+        self.click(w.cards["tv"]["switch"])
+        self.click(w.cards["lamp"]["switch"])
+        self.assertTrue(w.s["auto"])
+        self.click(w.cards["fan"]["switch"])
+        self.assertFalse(w.s["auto"])
+
+    def test_lamp_presets(self):
+        w = self.window
+        for index, value in enumerate((75, 100, 10)):
+            w.cards["lamp"]["mode"].activated[int].emit(index)
+            self.assertEqual(w.s["brightness"], value)
+            self.assertEqual(w.cards["lamp"]["slider"].value(), value)
+
+    def test_room_model(self):
+        state = initial_state()
+        for name, (temp, hum, _) in SCENES.items():
+            state.update(scenario=name, temp=temp, hum=hum)
+            for goal in range(22, 31):
+                state["goal"] = goal
+                plan, bare, after, _ = recommend(state)
+                self.assertEqual(len(bare), 7)
+                self.assertEqual(len(after), 7)
+                self.assertEqual(after, predict(state, plan))
+                self.assertIn(plan[0], range(6))
+                self.assertIn(plan[3], range(16, 31))
+
+
+class TestWeather(unittest.TestCase):
     def test_cities(self):
         for city in weather.CITIES:
-            result = json.loads(self.get('/api/forecast?city=' + city))
+            result = weather.forecast(city)
             self.assertEqual(result['source'], 'demo')
             self.assertEqual(len(result['temps']), 6)
             self.assertEqual(len(result['hours']), 168)
@@ -55,7 +127,7 @@ class TestSmartHome(unittest.TestCase):
 
     @patch('weather.urlopen', side_effect=TimeoutError)
     def test_offline(self, mock):
-        result = json.loads(self.get('/api/forecast?online=1'))
+        result = weather.forecast("hcm", online=True)
         self.assertEqual(result['source'], 'fallback')
         self.assertEqual(len(result['temps']), 6)
 
